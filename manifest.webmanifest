@@ -1,0 +1,10 @@
+{
+  "name": "Touchline AI",
+  "short_name": "Touchline AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10151d",
+  "theme_color": "#10151d",
+  "description": "Grassroots football matchday and analysis prototype",
+  "icons": []
+}
