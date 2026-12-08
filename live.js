@@ -10,7 +10,7 @@ if(apiInput)apiInput.value=localStorage.getItem('touchline-live-api')||'';
 if(roomInput)roomInput.value=localStorage.getItem('touchline-live-room')||'';
 function status(s){$('liveState').textContent=s}
 function apiBase(){let v=apiInput.value.trim().replace(/\/+$/,'');if(!v)throw new Error('Enter your deployed streaming backend URL first.');localStorage.setItem('touchline-live-api',v);return v}
-async function getToken(roomName,role,name){let base=apiBase();let r=await fetch(base+'/api/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:roomName,role,name})});let data=await r.json();if(!r.ok)throw new Error(data.error||'Token request failed');return data}
+async function getToken(roomName,role,name){let base=apiBase();let pin=$('livePin')?.value||'';let r=await fetch(base+'/api/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:roomName,role,name,pin})});let data=await r.json();if(!r.ok)throw new Error(data.error||'Token request failed');return data}
 function setHint(s){$('liveHint').textContent=s}
 function startLocalRecording(track){
  const ms=new MediaStream([track.mediaStreamTrack]);
@@ -48,8 +48,9 @@ async function viewer(){
  $('liveBroadcast').querySelector('.hint').textContent='You are joining as a viewer. Camera and microphone are not published.';
  $('liveBroadcast').querySelectorAll('.stacked,.fields,.two').forEach(e=>e.hidden=true);
  $('goLive').hidden=true;$('endLive').hidden=true;
- const api=localStorage.getItem('touchline-live-api');
- if(!api){setHint('This device needs the streaming backend URL set once in the broadcaster app, or open the full app and configure it first.');return}
+ const api=params.get('api')||localStorage.getItem('touchline-live-api');
+ if(!api){setHint('The viewer link is missing its streaming service address. Ask the broadcaster to create a fresh link.');return}
+ apiInput.value=api;localStorage.setItem('touchline-live-api',api);
  const creds=await getToken(viewerRoom,'viewer','Viewer-'+Math.random().toString(36).slice(2,7));
  room=new Room({adaptiveStream:true,dynacast:true});
  room.on(RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='video'){let el=track.attach();el.autoplay=true;el.playsInline=true;el.controls=true;$('livePreview').replaceWith(el);el.id='livePreview';$('livePlaceholder').hidden=true;status('WATCHING LIVE')}});

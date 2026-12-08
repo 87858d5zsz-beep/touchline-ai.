@@ -16,6 +16,7 @@
  <div class="heading"><div><small>LIVEKIT BROADCAST</small><h3>Live stream & recording</h3></div><span class="pill" id="liveState">Not connected</span></div>
  <p class="hint">Broadcast from this device while saving a local recording. Viewers join using a private room link.</p>
  <label class="stacked">Streaming service URL<input id="liveApiUrl" type="url" placeholder="https://your-stream-server.example.com"></label>
+ <label class="stacked">Broadcaster access PIN<input id="livePin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter the PIN set on your streaming server"></label>
  <div class="fields"><label>Match room name<input id="liveRoom" placeholder="croesy-v-opposition"></label><label>Broadcaster name<input id="liveName" placeholder="Touchline camera"></label></div>
  <div class="two"><button class="btn primary" id="goLive">Go live + record</button><button class="btn red" id="endLive" disabled>End broadcast</button></div>
  <p class="hint" id="liveHint">A streaming backend and LiveKit Cloud credentials must be configured before going live.</p>
