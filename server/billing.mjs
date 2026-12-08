@@ -1,5 +1,4 @@
 import Stripe from 'stripe';
-import express from 'express';
 import { createClient } from '@supabase/supabase-js';
 
 const stripe = () => {
@@ -24,11 +23,11 @@ async function userFromRequest(req) {
   return data.user;
 }
 export function registerBillingRoutes(app) {
-  app.post('/api/billing/webhook', express.raw({type:'application/json'}), async(req,res)=>{
+  app.post('/api/billing/webhook', async(req,res)=>{
     let event;
     try {
       if(!process.env.STRIPE_WEBHOOK_SECRET) return res.status(503).send('Webhook not configured');
-      event=stripe().webhooks.constructEvent(req.body,req.headers['stripe-signature'],process.env.STRIPE_WEBHOOK_SECRET);
+      event=stripe().webhooks.constructEvent(req.rawBody,req.headers['stripe-signature'],process.env.STRIPE_WEBHOOK_SECRET);
     } catch(e) { return res.status(400).send('Webhook signature verification failed'); }
     try {
       const supa=db();
