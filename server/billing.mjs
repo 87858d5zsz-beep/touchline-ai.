@@ -72,7 +72,6 @@ export function registerBillingRoutes(app) {
         metadata:{user_id:user.id,plan,interval},
         subscription_data:{metadata:{user_id:user.id,plan,interval},...(customer.trial_used?{}:{trial_period_days:3})}
       });
-      if(!customer.trial_used) await supa.from('billing_customers').update({trial_used:true}).eq('user_id',user.id);
       return res.json({url:session.url});
     } catch(e) { console.error('Checkout error',e); return res.status(500).json({error:'Could not start checkout. Please try again later.'}); }
   });
