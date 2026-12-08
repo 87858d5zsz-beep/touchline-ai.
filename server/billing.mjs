@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import express from 'express';
 import { createClient } from '@supabase/supabase-js';
 
 const stripe = () => {
@@ -23,7 +24,7 @@ async function userFromRequest(req) {
   return data.user;
 }
 export function registerBillingRoutes(app) {
-  app.post('/api/billing/webhook', async(req,res)=>{
+  app.post('/api/billing/webhook', express.raw({type:'application/json'}), async(req,res)=>{
     let event;
     try {
       if(!process.env.STRIPE_WEBHOOK_SECRET) return res.status(503).send('Webhook not configured');
