@@ -1,0 +1,7 @@
+/* Matchday photograph backdrop and individual player review */
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #53677a66;border-radius:18px;min-height:370px;display:flex;flex-direction:column;justify-content:flex-end;padding:25px 20px;background:#111b27}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--touchline-home-photo);background-size:cover;background-position:center 34%;transform:scale(1.02)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,13,20,.12) 0%,rgba(7,13,20,.35) 36%,rgba(7,13,20,.94) 100%),linear-gradient(90deg,rgba(7,13,20,.35),rgba(7,13,20,.04))}
+.hero h2{max-width:680px;text-shadow:0 2px 14px #000b}.hero p{max-width:480px;color:#e0e8f2;text-shadow:0 1px 8px #000}
+.player-review h4{font-size:13px;color:#dceaff;margin:16px 0 5px}.player-review .divider-coach{height:1px;background:#334256;margin:18px 0}
+@media(max-width:520px){.hero{min-height:340px;padding:20px 15px;background-position:center}.hero:before{background-position:48% center}}
