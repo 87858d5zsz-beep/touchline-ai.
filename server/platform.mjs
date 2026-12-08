@@ -86,10 +86,36 @@ export function registerPlatformRoutes(app) {
     if(!access)return res.status(403).json({error:'You are not a member of this team.'});
     const events=Array.isArray(req.body?.events)?req.body.events.slice(0,1000):[];
     if(!events.length)return res.status(400).json({error:'Provide at least one match event.'});
-    const rows=events.map(e=>({match_id:match.id,player_id:e.player_id||null,event_type:clean(e.event_type,60)||'Coach note',team_side:['home','away','both'].includes(e.team_side)?e.team_side:'both',period:['first','second','extra'].includes(e.period)?e.period:'first',minute:Number.isFinite(e.minute)?Math.max(0,Math.min(150,e.minute)):0,second:Number.isFinite(e.second)?Math.max(0,Math.min(59,e.second)):0,notes:clean(e.notes,1000)||null,source:'manual'}));
+    const playerIds=[...new Set(events.map(e=>e.player_id).filter(Boolean))];if(playerIds.length){const {data:validPlayers,error:playerError}=await db.from('players').select('id').eq('team_id',match.team_id).in('id',playerIds);if(playerError||validPlayers.length!==playerIds.length)return res.status(400).json({error:'One or more players do not belong to this team.'})}const rows=events.map(e=>({match_id:match.id,player_id:e.player_id||null,event_type:clean(e.event_type,60)||'Coach note',team_side:['home','away','both'].includes(e.team_side)?e.team_side:'both',period:['first','second','extra'].includes(e.period)?e.period:'first',minute:Number.isFinite(e.minute)?Math.max(0,Math.min(150,e.minute)):0,second:Number.isFinite(e.second)?Math.max(0,Math.min(59,e.second)):0,notes:clean(e.notes,1000)||null,source:'manual'}));
     const {data,error}=await db.from('match_events').insert(rows).select();
     if(error)return res.status(500).json({error:'Could not save match events.'});res.status(201).json({events:data});
   });
+  app.post('/api/matches/:matchId/player-tracks',auth,async(req,res)=>{
+    const {data:match}=await db.from('matches').select('id,team_id').eq('id',req.params.matchId).maybeSingle();
+    if(!match)return res.status(404).json({error:'Match not found.'});
+    const {data:access}=await db.from('team_members').select('role').eq('team_id',match.team_id).eq('user_id',req.user.id).maybeSingle();
+    if(!access)return res.status(403).json({error:'You are not a member of this team.'});
+    const assignments=Array.isArray(req.body?.assignments)?req.body.assignments.slice(0,100):[];
+    if(!assignments.length)return res.status(400).json({error:'Provide at least one player track assignment.'});
+    const ids=[...new Set(assignments.map(x=>x.player_id).filter(Boolean))];
+    const {data:players,error:playerError}=await db.from('players').select('id').eq('team_id',match.team_id).in('id',ids);
+    if(playerError||players.length!==ids.length)return res.status(400).json({error:'One or more players do not belong to this team.'});
+    const rows=assignments.map(x=>({match_id:match.id,player_id:x.player_id,track_key:clean(x.track_key,40),confidence:Number.isFinite(x.confidence)?Math.max(0,Math.min(1,x.confidence)):null,confirmed_by:req.user.id}));
+    if(rows.some(x=>!x.track_key))return res.status(400).json({error:'Every track requires a track key.'});
+    const {data,error}=await db.from('player_track_assignments').upsert(rows,{onConflict:'match_id,track_key'}).select();
+    if(error)return res.status(500).json({error:'Could not save player track assignments.'});
+    res.status(201).json({assignments:data});
+  });
+  app.get('/api/matches/:matchId/player-tracks',auth,async(req,res)=>{
+    const {data:match}=await db.from('matches').select('id,team_id').eq('id',req.params.matchId).maybeSingle();
+    if(!match)return res.status(404).json({error:'Match not found.'});
+    const {data:access}=await db.from('team_members').select('role').eq('team_id',match.team_id).eq('user_id',req.user.id).maybeSingle();
+    if(!access)return res.status(403).json({error:'You are not a member of this team.'});
+    const {data,error}=await db.from('player_track_assignments').select('*,players(id,name,shirt_number,position)').eq('match_id',match.id);
+    if(error)return res.status(500).json({error:'Could not load player track assignments.'});
+    res.json({assignments:data});
+  });
+
   app.post('/api/matches/:matchId/video-upload',auth,async(req,res)=>{
     const {data:match}=await db.from('matches').select('id,team_id').eq('id',req.params.matchId).maybeSingle();
     if(!match)return res.status(404).json({error:'Match not found.'});
@@ -99,6 +125,6 @@ export function registerPlatformRoutes(app) {
     const path=match.team_id+'/'+match.id+'/'+crypto.randomUUID()+'.'+ext;
     const {data,error}=await db.storage.from('match-videos').createSignedUploadUrl(path);
     if(error)return res.status(500).json({error:'Could not prepare secure video upload. Check the match-videos storage bucket.'});
-    res.status(201).json({path,token:data.token,signedUrl:data.signedUrl,bucket:'match-videos'});
+    await db.from('matches').update({video_path:path,status:'recorded'}).eq('id',match.id);res.status(201).json({path,token:data.token,signedUrl:data.signedUrl,bucket:'match-videos'});
   });
 }
