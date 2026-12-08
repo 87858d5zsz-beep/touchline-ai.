@@ -83,6 +83,7 @@ function bind(){
 }
 function loadPlayerReview(){const id=$('playerSelect').value,d=read(),n=d.notes[id]||{};$('playerStrengths').value=n.strengths||'';$('playerImprovements').value=n.improvements||'';$('playerTarget').value=n.target||'';if(id)playerReport()}
 function teamReport(){
+ $('saveMatch')?.click();
  const m=current(),events=m?.events||[],home=m?.homeTeam||'Home team',away=m?.awayTeam||'Opposition',formation=$('formation')?.value||m?.formation||'Not recorded',styleName=$('playingStyle').value,focus=$('analysisFocus').value;
  const counts={};events.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
  const positives=events.filter(e=>good.includes(e.type)),risks=events.filter(e=>bad.includes(e.type));
@@ -96,6 +97,7 @@ function teamReport(){
  $('teamReport').innerHTML=`<h4>${esc(home)} ${esc(report.score)} ${esc(away)}</h4><p class="hint">Shape: ${esc(formation)} · Approach: ${esc(styleName)} · Focus: ${esc(focus)}</p><h4>What went well / positive evidence</h4><p>${esc(positives.length?positives.map(e=>e.type+' at '+fmt(e.time)).join(' · '):'No positive actions tagged yet.')}</p><h4>Areas to review</h4><p>${esc(risks.length?risks.map(e=>e.type+' at '+fmt(e.time)).join(' · '):'No review incidents tagged yet.')}</p><h4>Coach observations – in possession</h4><p>${esc(inPoss||'No coach observation entered.')}</p><h4>Coach observations – out of possession</h4><p>${esc(outPoss||'No coach observation entered.')}</p><h4>Training priorities</h4><p>${esc(prior||'Add a training priority in the coaching notes above.')}</p><h4>Event breakdown</h4><p>${esc(Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ')||'No events tagged.')}</p><p class="hint">This report uses recorded tags and coach-entered notes. It does not infer possession percentages, passing accuracy, player speed, tactical shape or causation from video.</p>`;
 }
 function playerReport(){
+ $('saveMatch')?.click();
  const id=$('playerSelect').value;if(!id){$('playerReport').innerHTML='<p class="empty">Choose a player first.</p>';return}
  const d=read(),p=d.players.find(x=>x.id===id);if(!p)return;const m=current(),s=playerEventSummary(p,m),n=d.notes[id]||{};
  const pos=s.es.filter(e=>good.includes(e.type)),neg=s.es.filter(e=>bad.includes(e.type));
