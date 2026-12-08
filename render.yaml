@@ -20,3 +20,29 @@ services:
         sync: false
       - key: BROADCAST_PIN
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PUBLIC_SITE_URL
+        value: https://87858d5zsz-beep.github.io/touchline-ai./website
+      - key: STRIPE_PRICE_BASIC_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_COACH_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_CLUB_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_ELITE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_BASIC_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_COACH_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_CLUB_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_ELITE_ANNUAL
+        sync: false
