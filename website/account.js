@@ -9,7 +9,7 @@ async function refresh(){const {data}=await supa.auth.getSession();session=data.
 if(!ready){message('Account setup is not connected yet. Add your Supabase project URL, public anon key and Render service URL to website/config.js, then configure the server environment variables.');$('signIn').disabled=true;$('signUp').disabled=true}else{
 supa=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 $('signIn').onclick=async()=>{try{const {error}=await supa.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;await refresh()}catch(e){message(e.message)}};
-$('signUp').onclick=async()=>{try{const {error}=await supa.auth.signUp({email:$('email').value,password:$('password').value});if(error)throw error;message('Account created. If email confirmation is enabled, open the confirmation email, then return here to sign in.');await refresh()}catch(e){message(e.message)}};
+$('signUp').onclick=async()=>{try{const {error}=await supa.auth.signUp({email:$('email').value,password:$('password').value,options:{emailRedirectTo:cfg.AUTH_REDIRECT_URL||location.href.split('?')[0]}});if(error)throw error;message('Account created. If email confirmation is enabled, open the confirmation email, then return here to sign in.');await refresh()}catch(e){message(e.message)}};
 $('signOut').onclick=async()=>{await supa.auth.signOut();await refresh()};
 $('subscribe').onclick=async()=>{try{const d=await api('/api/billing/checkout',{plan:$('plan').value,interval:$('interval').value});location.href=d.url}catch(e){message(e.message)}};
 $('manage').onclick=async()=>{try{const d=await api('/api/billing/portal');location.href=d.url}catch(e){message(e.message)}};
