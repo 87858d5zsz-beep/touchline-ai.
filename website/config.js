@@ -3,5 +3,5 @@
 window.TOUCHLINE_CONFIG = {
   SUPABASE_URL: 'https://udujhgcyxobuczzudnpn.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_qcrSTicU8A3SQDgbtgTmiQ_Yar_t0eI',
-  API_BASE_URL: 'ADD_YOUR_RENDER_SERVICE_URL'
+  API_BASE_URL: 'https://touchline-ai-0k7q.onrender.com'
 };
