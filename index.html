@@ -1,63 +1,14 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10151d">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Touchline AI</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <header class="top">
-    <div class="brand-mark">TA</div>
-    <div><p class="eyebrow">GRASSROOTS FOOTBALL</p><h1>Touchline AI</h1></div>
-    <span class="live-pill">CAMERA MVP</span>
-  </header>
-  <main>
-    <section class="welcome">
-      <p class="eyebrow">YOUR MATCHDAY ASSISTANT</p>
-      <h2>See the game<br><span>from the touchline.</span></h2>
-      <p class="muted">Capture a match on your iPhone and save the footage for coaching review.</p>
-    </section>
-
-    <section class="panel">
-      <div class="panel-heading"><h3>Match details</h3><span class="status" id="cameraStatus">Camera off</span></div>
-      <div class="form-grid">
-        <label>Home team<input id="homeTeam" type="text" placeholder="e.g. Croesyceilog"></label>
-        <label>Away team<input id="awayTeam" type="text" placeholder="Opposition"></label>
-        <label class="wide">Fixture / notes<input id="matchNotes" type="text" placeholder="League, cup, venue..."></label>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-heading"><h3>Match camera</h3><span class="status" id="recordStatus">Ready</span></div>
-      <div class="video-wrap" id="videoWrap">
-        <video id="cameraPreview" autoplay muted playsinline></video>
-        <div class="video-empty" id="videoEmpty"><div class="camera-icon">◉</div><strong>Camera preview</strong><p>Allow camera access to see the live picture.</p></div>
-        <div class="record-indicator" id="recordIndicator" hidden><i></i> RECORDING <span id="recordTimer">00:00:00</span></div>
-      </div>
-      <div class="camera-controls">
-        <button id="startCamera" class="primary">Start camera</button>
-        <button id="stopCamera" class="secondary" disabled>Stop camera</button>
-        <button id="startRecording" class="record" disabled>Start recording</button>
-        <button id="stopRecording" class="secondary" disabled>Stop & save</button>
-      </div>
-      <p class="help" id="cameraHelp">Use Safari over HTTPS. Keep this page open and prevent your iPhone from locking during a match.</p>
-      <div class="recording-result" id="recordingResult" hidden></div>
-    </section>
-
-    <section class="tiles">
-      <article class="tile"><span>01</span><h3>Live match</h3><p>Camera preview and local match recording.</p></article>
-      <article class="tile"><span>02</span><h3>AI analysis</h3><p>Not connected yet — planned for a later phase.</p></article>
-      <article class="tile"><span>03</span><h3>Team review</h3><p>Save footage and review it with your coaching staff.</p></article>
-      <article class="tile"><span>04</span><h3>Clips</h3><p>Clip tagging and editing are future features.</p></article>
-    </section>
-    <p class="notice"><strong>Working camera MVP:</strong> Camera preview and recording run in your browser. Video is saved locally to your device; there is no cloud upload or automatic AI analysis yet. Test recording length and storage before using it for a full match.</p>
-  </main>
-  <nav class="bottom-nav"><span class="active">⌂<small>Home</small></span><span>▣<small>Matches</small></span><span>◉<small>Analysis</small></span><span>☻<small>Profile</small></span></nav>
-  <script src="./app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Touchline AI</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"></head>
+<body><header class="top"><div class="brand"><div class="mark">TA</div><div><small>GRASSROOTS FOOTBALL</small><h1>Touchline AI</h1></div></div><span class="pill">MATCHDAY MVP</span></header>
+<main><section class="hero"><small>YOUR MATCHDAY COMMAND CENTRE</small><h2>Capture the game.<br><em>Understand the details.</em></h2><p>Film, tag key moments and build a coaching record from the touchline.</p></section>
+<nav class="tabs"><button class="tab active" data-tab="match">Matchday</button><button class="tab" data-tab="analysis">Analysis</button><button class="tab" data-tab="archive">Archive</button></nav>
+<section id="tab-match" class="view active">
+<div class="panel"><div class="heading"><div><small>FIXTURE SETUP</small><h3>Match details</h3></div><span id="saveState" class="pill">Not saved</span></div><div class="fields"><label>Home team<input id="homeTeam" placeholder="Home team"></label><label>Away team<input id="awayTeam" placeholder="Away team"></label><label>Venue<input id="venue" placeholder="Ground / venue"></label><label>Date<input id="matchDate" type="date"></label><label class="full">Competition / notes<input id="fixtureNotes" placeholder="League, cup, friendly..."></label></div><div class="score"><div><small>HOME</small><b id="homeScore">0</b></div><span>—</span><div><small>AWAY</small><b id="awayScore">0</b></div></div><div class="two"><button class="btn" id="homeGoal">+ Home goal</button><button class="btn" id="awayGoal">+ Away goal</button></div></div>
+<div class="panel"><div class="heading"><div><small>LIVE FILMING</small><h3>Match camera</h3></div><span id="cameraState" class="pill">Camera off</span></div><div class="camera"><video id="preview" autoplay muted playsinline></video><div id="placeholder" class="placeholder"><b>◉</b><strong>Camera preview</strong><span>Start camera to frame the pitch</span></div><div id="recBadge" class="rec" hidden>● REC <span id="recTime">00:00</span></div></div><div class="two"><button class="btn primary" id="startCamera">Start camera</button><button class="btn" id="stopCamera" disabled>Stop camera</button><button class="btn red" id="startRec" disabled>Start recording</button><button class="btn" id="stopRec" disabled>Stop &amp; save video</button></div><p class="hint" id="cameraHint">Allow camera access when prompted. Keep this page open and the screen awake while filming. Landscape orientation is recommended.</p><div id="videoResult" hidden></div></div>
+<div class="panel"><div class="heading"><div><small>MATCH CONTROL</small><h3>Match clock</h3></div><span id="halfLabel" class="pill">First half</span></div><div id="clock" class="clock">00:00</div><div class="four"><button class="btn primary" id="clockStart">Start</button><button class="btn" id="clockPause">Pause</button><button class="btn" id="clockReset">Reset</button><button class="btn" id="nextHalf">Second half</button></div></div>
+<div class="panel"><div class="heading"><div><small>LIVE EVENT LOG</small><h3>Tag a match moment</h3></div><span id="eventCount" class="pill">0 events</span></div><p class="hint">Tap an event to add it to the timeline at the current match-clock time.</p><div id="eventButtons" class="event-grid"><button data-event="Goal">⚽ Goal</button><button data-event="Shot">🎯 Shot</button><button data-event="Chance">✨ Chance</button><button data-event="Corner">🚩 Corner</button><button data-event="Free kick">↗ Free kick</button><button data-event="Foul">⚑ Foul</button><button data-event="Yellow card">🟨 Yellow</button><button data-event="Red card">🟥 Red</button><button data-event="Substitution">↔ Substitution</button><button data-event="Good press">⬆ Good press</button><button data-event="Turnover">↻ Turnover</button><button data-event="Tactical note">✎ Tactical note</button></div><div class="fields"><label>Team<select id="eventTeam"><option>Home</option><option>Away</option><option>Both / general</option></select></label><label>Player / detail<input id="eventDetail" placeholder="Player name or detail"></label></div><div id="timeline" class="timeline"><p class="empty">Your tagged moments will appear here.</p></div></div>
+<div class="two"><button class="btn primary" id="saveMatch">Save match to this phone</button><button class="btn" id="exportReport">Export match report</button></div></section>
+<section id="tab-analysis" class="view"><div class="panel"><small>COACHING REVIEW</small><h3>Post-match observations</h3><label class="stacked">In possession<textarea id="inPossession" rows="4" placeholder="Build-up, width, combinations, chances created..."></textarea></label><label class="stacked">Out of possession<textarea id="outPossession" rows="4" placeholder="Pressing, defensive shape, transitions..."></textarea></label><label class="stacked">Next training priorities<textarea id="trainingPriorities" rows="4" placeholder="What will you work on next?"></textarea></label><label class="stacked">General coaching notes<textarea id="coachNotes" rows="4" placeholder="Additional observations..."></textarea></label><label class="stacked">Starting formation<select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>3-5-2</option><option>4-4-2</option><option>3-4-3</option><option>4-1-4-1</option><option>Other / not set</option></select></label><button class="btn primary fullbtn" id="saveAnalysis">Save coaching notes</button></div></section>
+<section id="tab-archive" class="view"><div class="panel"><div class="heading"><div><small>ON THIS DEVICE</small><h3>Saved matches</h3></div><span id="archiveCount" class="pill">0 saved</span></div><div id="archiveList"><p class="empty">Your saved matches will appear here.</p></div></div></section>
+<p class="notice"><b>Current release:</b> Camera preview and recording, match clock, manual event tagging, local match archive and coaching notes are included. Automatic player tracking, AI team-shape detection, cloud sync and automated video analysis are not connected yet. Test with a short recording before filming a full match.</p></main><footer>TOUCHLINE AI <span>BUILT FOR THE GRASSROOTS GAME</span></footer><script src="./app.js"></script></body></html>

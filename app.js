@@ -1,186 +1,43 @@
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const video = $('cameraPreview');
-  const cameraStatus = $('cameraStatus');
-  const recordStatus = $('recordStatus');
-  const startCameraBtn = $('startCamera');
-  const stopCameraBtn = $('stopCamera');
-  const startRecordBtn = $('startRecording');
-  const stopRecordBtn = $('stopRecording');
-  const recordIndicator = $('recordIndicator');
-  const recordTimer = $('recordTimer');
-  const empty = $('videoEmpty');
-  const result = $('recordingResult');
-
-  let stream = null;
-  let recorder = null;
-  let chunks = [];
-  let timerInterval = null;
-  let recordingStartedAt = 0;
-  let lastObjectUrl = null;
-
-  function setStatus(message, recording = false) {
-    recordStatus.textContent = message;
-    recordStatus.classList.toggle('is-recording', recording);
-  }
-
-  function formatTime(ms) {
-    const total = Math.floor(ms / 1000);
-    const h = String(Math.floor(total / 3600)).padStart(2, '0');
-    const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-    const s = String(total % 60).padStart(2, '0');
-    return `${h}:${m}:${s}`;
-  }
-
-  function bestMimeType() {
-    if (!window.MediaRecorder) return '';
-    const types = ['video/mp4;codecs=h264,aac', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
-    return types.find(type => MediaRecorder.isTypeSupported(type)) || '';
-  }
-
-  async function startCamera() {
-    result.hidden = true;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setStatus('Camera unavailable');
-      $('cameraHelp').textContent = 'This browser cannot access the camera. Open the published HTTPS app in Safari on your iPhone.';
-      return;
-    }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          frameRate: { ideal: 30, max: 30 }
-        }
-      });
-      video.srcObject = stream;
-      await video.play();
-      empty.hidden = true;
-      cameraStatus.textContent = 'Connected';
-      cameraStatus.classList.add('connected');
-      startCameraBtn.disabled = true;
-      stopCameraBtn.disabled = false;
-      startRecordBtn.disabled = !window.MediaRecorder;
-      if (!window.MediaRecorder) {
-        $('cameraHelp').textContent = 'Camera preview works, but this browser does not support recording through MediaRecorder.';
-      } else {
-        $('cameraHelp').textContent = 'Camera ready. Press Start recording. Keep Touchline AI open while recording.';
-      }
-      setStatus('Camera ready');
-    } catch (error) {
-      console.error(error);
-      const messages = {
-        NotAllowedError: 'Camera permission was denied. Allow camera access in your iPhone browser settings and try again.',
-        NotFoundError: 'No available camera was found on this device.',
-        NotReadableError: 'The camera is busy in another app. Close other camera apps and try again.'
-      };
-      $('cameraHelp').textContent = messages[error.name] || `Could not start camera: ${error.message || error.name}`;
-      setStatus('Camera error');
-    }
-  }
-
-  function stopCamera() {
-    if (recorder && recorder.state !== 'inactive') {
-      setStatus('Stop the recording before turning off the camera');
-      return;
-    }
-    if (stream) stream.getTracks().forEach(track => track.stop());
-    stream = null;
-    video.srcObject = null;
-    empty.hidden = false;
-    cameraStatus.textContent = 'Camera off';
-    cameraStatus.classList.remove('connected');
-    startCameraBtn.disabled = false;
-    stopCameraBtn.disabled = true;
-    startRecordBtn.disabled = true;
-    setStatus('Ready');
-  }
-
-  function startRecording() {
-    if (!stream || !window.MediaRecorder) return;
-    chunks = [];
-    const mimeType = bestMimeType();
-    try {
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    } catch (error) {
-      $('cameraHelp').textContent = `Recording could not start: ${error.message}`;
-      return;
-    }
-    recorder.addEventListener('dataavailable', event => {
-      if (event.data && event.data.size) chunks.push(event.data);
-    });
-    recorder.addEventListener('stop', saveRecording);
-    recorder.start(1000);
-    recordingStartedAt = Date.now();
-    recordIndicator.hidden = false;
-    startRecordBtn.disabled = true;
-    stopRecordBtn.disabled = false;
-    stopCameraBtn.disabled = true;
-    setStatus('Recording', true);
-    timerInterval = window.setInterval(() => {
-      recordTimer.textContent = formatTime(Date.now() - recordingStartedAt);
-    }, 500);
-  }
-
-  function stopRecording() {
-    if (!recorder || recorder.state === 'inactive') return;
-    recorder.stop();
-    window.clearInterval(timerInterval);
-    recordIndicator.hidden = true;
-    stopRecordBtn.disabled = true;
-    stopCameraBtn.disabled = false;
-    startRecordBtn.disabled = false;
-    setStatus('Preparing video...');
-  }
-
-  function saveRecording() {
-    const mime = recorder.mimeType || (chunks[0] && chunks[0].type) || 'video/mp4';
-    const blob = new Blob(chunks, { type: mime });
-    if (!blob.size) {
-      setStatus('No video data captured');
-      return;
-    }
-    if (lastObjectUrl) URL.revokeObjectURL(lastObjectUrl);
-    lastObjectUrl = URL.createObjectURL(blob);
-    const extension = mime.includes('mp4') ? 'mp4' : 'webm';
-    const home = $('homeTeam').value.trim() || 'Home';
-    const away = $('awayTeam').value.trim() || 'Away';
-    const safe = `${home}-v-${away}`.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '');
-    const filename = `TouchlineAI-${safe}-${new Date().toISOString().replace(/[:.]/g, '-')}.${extension}`;
-
-    result.innerHTML = '';
-    const heading = document.createElement('strong');
-    heading.textContent = 'Recording ready';
-    const detail = document.createElement('p');
-    detail.textContent = `${filename} · ${(blob.size / (1024 * 1024)).toFixed(1)} MB`;
-    const link = document.createElement('a');
-    link.href = lastObjectUrl;
-    link.download = filename;
-    link.className = 'download-link';
-    link.textContent = 'Save video to iPhone';
-    const note = document.createElement('p');
-    note.className = 'help';
-    note.textContent = 'On iPhone, if the video opens instead of downloading, use Share and choose Save to Files. Check the saved video before closing this page.';
-    result.append(heading, detail, link, note);
-    result.hidden = false;
-    setStatus('Recording saved locally');
-    chunks = [];
-  }
-
-  startCameraBtn.addEventListener('click', startCamera);
-  stopCameraBtn.addEventListener('click', stopCamera);
-  startRecordBtn.addEventListener('click', startRecording);
-  stopRecordBtn.addEventListener('click', stopRecording);
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && recorder && recorder.state === 'recording') {
-      $('cameraHelp').textContent = 'Warning: the app has gone into the background. iOS may suspend camera recording. Keep this page visible during capture.';
-    }
-  });
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-  }
+'use strict';
+const $=id=>document.getElementById(id), KEY='touchline-ai-v4';
+const fields=['homeTeam','awayTeam','venue','matchDate','fixtureNotes','inPossession','outPossession','trainingPriorities','coachNotes','formation'];
+let stream=null,recorder=null,chunks=[],timer=null,recStart=0,recUrl=null,seconds=0,clockTimer=null,running=false,half=1,events=[],matchId=null;
+const score={home:0,away:0};
+$('matchDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const matches=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+const saveList=a=>localStorage.setItem(KEY,JSON.stringify(a));
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function markSaved(t){$('saveState').textContent=t||'Saved on this phone'}
+function data(){let d={};fields.forEach(k=>d[k]=$(k).value);return Object.assign(d,{id:matchId||'m'+Date.now(),homeScore:score.home,awayScore:score.away,seconds,half,events:events,updatedAt:new Date().toISOString()})}
+function renderScore(){$('homeScore').textContent=score.home;$('awayScore').textContent=score.away}
+function renderEvents(){$('eventCount').textContent=events.length+' events';let box=$('timeline');box.innerHTML='';if(!events.length){box.innerHTML='<p class="empty">Your tagged moments will appear here.</p>';return}events.slice().reverse().forEach((e)=>{let row=document.createElement('div');row.className='eventrow';let t=document.createElement('b');t.textContent=e.time;let d=document.createElement('div');let title=document.createElement('strong');title.textContent=e.type;let sub=document.createElement('small');sub.textContent=[e.team,e.detail].filter(Boolean).join(' · ');d.append(title,sub);row.append(t,d);box.append(row)})}
+function addEvent(type){events.push({type:type,team:$('eventTeam').value,detail:$('eventDetail').value.trim(),time:(half===1?'1H ':'2H ')+fmt(seconds)});$('eventDetail').value='';renderEvents();markSaved('Unsaved changes')}
+function saveMatch(){let d=data(),a=matches(),i=a.findIndex(x=>x.id===d.id);matchId=d.id;if(i<0)a.unshift(d);else a[i]=d;try{saveList(a);markSaved();renderArchive()}catch(e){markSaved('Storage full');alert('Could not save. Export the report and check phone storage.')}}
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function slug(s){return (s||'match').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'match'}
+function exportReport(){let d=data();download(new Blob([JSON.stringify({app:'Touchline AI',exportedAt:new Date().toISOString(),match:d,notice:'Events and coaching notes are manually entered; no automatic AI video analysis is included.'},null,2)],{type:'application/json'}),'touchline-'+slug(d.homeTeam)+'-v-'+slug(d.awayTeam)+'.json')}
+function renderArchive(){let a=matches();$('archiveCount').textContent=a.length+' saved';let box=$('archiveList');box.innerHTML='';if(!a.length){box.innerHTML='<p class="empty">Your saved matches will appear here.</p>';return}a.forEach(m=>{let row=document.createElement('div');row.className='archive';let info=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('small');title.textContent=(m.homeTeam||'Home')+' '+(m.homeScore||0)+' – '+(m.awayScore||0)+' '+(m.awayTeam||'Away');sub.textContent=[m.matchDate,m.venue].filter(Boolean).join(' · ');info.append(title,sub);let open=document.createElement('button');open.className='btn';open.textContent='Open';open.onclick=()=>loadMatch(m.id);row.append(info,open);box.append(row)})}
+function loadMatch(id){let m=matches().find(x=>x.id===id);if(!m)return;fields.forEach(k=>$(k).value=m[k]||'');matchId=m.id;score.home=m.homeScore||0;score.away=m.awayScore||0;seconds=m.seconds||0;half=m.half||1;events=m.events||[];renderScore();$('clock').textContent=fmt(seconds);$('halfLabel').textContent=half===1?'First half':'Second half';renderEvents();markSaved('Loaded saved match');tab('match');scrollTo(0,0)}
+function tab(n){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='tab-'+n));if(n==='archive')renderArchive()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+fields.forEach(k=>$(k).addEventListener('input',()=>markSaved('Unsaved changes')));
+$('homeGoal').onclick=()=>{score.home++;renderScore();$('eventTeam').value='Home';addEvent('Goal')};
+$('awayGoal').onclick=()=>{score.away++;renderScore();$('eventTeam').value='Away';addEvent('Goal')};
+$('eventButtons').onclick=e=>{let b=e.target.closest('[data-event]');if(b)addEvent(b.dataset.event)};
+$('clockStart').onclick=()=>{if(running)return;running=true;clockTimer=setInterval(()=>{$('clock').textContent=fmt(++seconds)},1000)};
+$('clockPause').onclick=()=>{running=false;clearInterval(clockTimer)};
+$('clockReset').onclick=()=>{running=false;clearInterval(clockTimer);seconds=0;$('clock').textContent='00:00'};
+$('nextHalf').onclick=()=>{half=2;seconds=0;$('clock').textContent='00:00';$('halfLabel').textContent='Second half'};
+$('saveMatch').onclick=saveMatch;$('exportReport').onclick=exportReport;$('saveAnalysis').onclick=()=>{saveMatch();$('saveAnalysis').textContent='Notes saved';setTimeout(()=>$('saveAnalysis').textContent='Save coaching notes',1300)};
+function mime(){return window.MediaRecorder?['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'':''}
+async function startCamera(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('cameraHint').textContent='Camera needs Safari or another supported browser over HTTPS.';return}try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}});$('preview').srcObject=stream;await $('preview').play();$('placeholder').hidden=true;$('cameraState').textContent='Connected';$('startCamera').disabled=true;$('stopCamera').disabled=false;$('startRec').disabled=!window.MediaRecorder;$('cameraHint').textContent='Camera ready. Keep this page visible during recording.'}catch(e){$('cameraHint').textContent=({NotAllowedError:'Camera permission denied. Allow access in Safari settings.',NotFoundError:'No camera found.',NotReadableError:'Camera is busy in another app.'})[e.name]||'Camera error: '+e.message;$('cameraState').textContent='Camera error'}}
+function stopCamera(){if(recorder&&recorder.state!=='inactive'){alert('Stop recording first.');return}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;$('placeholder').hidden=false;$('cameraState').textContent='Camera off';$('startCamera').disabled=false;$('stopCamera').disabled=true;$('startRec').disabled=true}
+function startRecording(){if(!stream||!window.MediaRecorder)return;chunks=[];try{let mt=mime();recorder=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){$('cameraHint').textContent='Recording error: '+e.message;return}recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onstop=finishRecording;recorder.start(1000);recStart=Date.now();$('recBadge').hidden=false;$('startRec').disabled=true;$('stopRec').disabled=false;$('stopCamera').disabled=true;$('cameraState').textContent='Recording';timer=setInterval(()=>$('recTime').textContent=fmt(Math.floor((Date.now()-recStart)/1000)),500)}
+function stopRecording(){if(!recorder||recorder.state==='inactive')return;recorder.stop();clearInterval(timer);$('recBadge').hidden=true;$('stopRec').disabled=true;$('stopCamera').disabled=false;$('startRec').disabled=false;$('cameraState').textContent='Preparing video'}
+function finishRecording(){let mt=recorder.mimeType||chunks[0]?.type||'video/mp4',blob=new Blob(chunks,{type:mt});if(!blob.size){$('cameraState').textContent='No video captured';return}if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(blob);let ext=mt.includes('mp4')?'mp4':'webm',name='Touchline-'+slug($('homeTeam').value)+'-v-'+slug($('awayTeam').value)+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext,box=$('videoResult');box.innerHTML='';let p=document.createElement('p');p.textContent='Video ready · '+(blob.size/1048576).toFixed(1)+' MB';let a=document.createElement('a');a.href=recUrl;a.download=name;a.className='download-link';a.textContent='Download match video';let note=document.createElement('small');note.textContent='On iPhone, use Share → Save to Files if the video opens instead of downloading.';box.append(p,a,note);box.hidden=false;$('cameraState').textContent='Video ready';chunks=[]}
+$('startCamera').onclick=startCamera;$('stopCamera').onclick=stopCamera;$('startRec').onclick=startRecording;$('stopRec').onclick=stopRecording;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&recorder&&recorder.state==='recording')$('cameraHint').textContent='Page is in background. iOS may interrupt recording; keep Touchline AI visible.'});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderScore();$('clock').textContent='00:00';renderEvents();renderArchive();
 })();

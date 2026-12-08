@@ -1,12 +1,1 @@
-{
-  "name": "Touchline AI",
-  "short_name": "Touchline AI",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#10151d",
-  "theme_color": "#10151d",
-  "description": "Grassroots football match camera and recording MVP",
-  "icons": []
-}
+{"name":"Touchline AI - Matchday Coach","short_name":"Touchline AI","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#0d131c","theme_color":"#0d131c","description":"Grassroots football filming, match tagging and coaching notes"}
