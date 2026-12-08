@@ -15,7 +15,8 @@ const persist=()=>{localStorage.setItem(SQUAD_KEY,JSON.stringify(squad));localSt
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function init(){
  const nav=document.querySelector('.tabs');
- const b=document.createElement('button');b.className='tab';b.dataset.tab='lineups';b.textContent='Lineups';nav.insertBefore(b,nav.children[1]);
+ let b=nav.querySelector('[data-tab="lineups"]');
+ if(!b){b=document.createElement('button');b.className='tab';b.dataset.tab='lineups';b.textContent='Lineups';nav.insertBefore(b,nav.children[1]);}
  const section=document.createElement('section');section.id='tab-lineups';section.className='view';
  section.innerHTML=`
  <div class="panel"><div class="lineup-heading"><div><small>SQUAD DATABASE</small><h3>Player register</h3></div><span class="pill" id="squadCount">0 players</span></div>
@@ -30,8 +31,7 @@ function init(){
  <h4>Substitutes bench (up to 7)</h4><div class="bench-list" id="benchList"></div>
  <div class="lineup-actions"><button class="btn primary" id="saveLineup">Save matchday lineup</button><button class="btn" id="clearLineup">Clear selection</button><button class="btn" id="printLineup">Print / Save PDF</button></div><p class="lineup-note" id="lineupStatus" role="status">Lineup is stored on this device.</p></div>`;
  document.querySelector('main').insertBefore(section,document.getElementById('tab-analysis'));
- b.onclick=()=>switchTab('lineups');
- document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+
  $('addPlayer').onclick=addPlayer;$('lineupFormation').onchange=()=>{renderPitch();persist()};
  $('saveLineup').onclick=()=>{persist();$('lineupStatus').textContent='Matchday lineup saved on this device.'};
  $('clearLineup').onclick=()=>{selected=Array(11).fill('');subs=Array(7).fill('');renderPitch();renderBench();persist()};
