@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let room=null,localTrack=null,mediaRecorder=null,recordChunks=[],recordUrl=null,viewerLink='';
 const isViewer=params.has('watch');
+if(params.get('api')){localStorage.setItem('touchline-live-api',params.get('api'));}
 const roomFromUrl=params.get('watch');
 const apiInput=$('liveApiUrl'),roomInput=$('liveRoom');
 if(apiInput)apiInput.value=localStorage.getItem('touchline-live-api')||'';
@@ -37,7 +38,7 @@ async function broadcaster(){
  await room.localParticipant.publishTrack(localTrack);
  localTrack.attach($('livePreview'));$('livePlaceholder').hidden=true;
  startLocalRecording(localTrack);
- viewerLink=location.origin+location.pathname+'?watch='+encodeURIComponent(roomName);
+ viewerLink=location.origin+location.pathname+'?watch='+encodeURIComponent(roomName)+'&api='+encodeURIComponent(apiBase());
  $('copyViewerLink').disabled=false;$('openViewer').disabled=false;$('endLive').disabled=false;$('goLive').disabled=true;
  status('LIVE');setHint('Broadcast is live. Share the private viewer link with coaches. Keep this page open and prevent the device from sleeping.');
 }
@@ -68,5 +69,5 @@ $('goLive').onclick=()=>broadcaster().catch(e=>{status('Error');setHint(e.messag
 $('endLive').onclick=()=>endBroadcast().catch(e=>setHint(e.message));
 $('copyViewerLink').onclick=async()=>{try{await navigator.clipboard.writeText(viewerLink);setHint('Private viewer link copied. Send it to your coaches.')}catch(e){setHint(viewerLink)}};
 $('openViewer').onclick=()=>window.open(viewerLink,'_blank','noopener');
-if(isViewer){viewer().catch(e=>{status('Viewer error');setHint(e.message)})}
+if(isViewer){document.body.classList.add('viewer-mode');const st=document.createElement('style');st.textContent='.viewer-mode .top,.viewer-mode .hero,.viewer-mode .tabs,.viewer-mode main>section:not(#tab-match),.viewer-mode #tab-match,.viewer-mode footer{display:none!important}.viewer-mode #liveBroadcast{display:block!important}.viewer-mode #liveBroadcast .stacked,.viewer-mode #liveBroadcast .fields,.viewer-mode #liveBroadcast .two{display:none!important}.viewer-mode #liveBroadcast .camera{aspect-ratio:16/9}';document.head.append(st);viewer().catch(e=>{status('Viewer error');setHint(e.message)})}
 window.addEventListener('beforeunload',()=>{if(room)room.disconnect();if(localTrack)localTrack.stop()});
